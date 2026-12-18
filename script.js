@@ -30,7 +30,6 @@ const statusText = document.getElementById("status");
 
 let userMarker;
 
-// Separate layer for cafe markers
 const cafeLayer = L.layerGroup().addTo(map);
 
 
@@ -42,7 +41,6 @@ locationBtn.addEventListener("click", function () {
 
     statusText.innerText = "Finding your location...";
 
-    // Prevent multiple clicks
     locationBtn.disabled = true;
 
     if (!navigator.geolocation) {
@@ -65,22 +63,18 @@ locationBtn.addEventListener("click", function () {
             console.log("Latitude:", latitude);
             console.log("Longitude:", longitude);
 
-            // Move map to user's location
             map.setView([latitude, longitude], 15);
 
-            // Remove previous user marker
             if (userMarker) {
                 map.removeLayer(userMarker);
             }
 
-            // Add user marker
             userMarker = L.marker(
                 [latitude, longitude]
             ).addTo(map);
 
             userMarker.bindPopup("You are here!").openPopup();
 
-            // Find nearby cafes
             try {
                 await findNearbyCafes(latitude, longitude);
             } finally {
@@ -120,7 +114,6 @@ locationBtn.addEventListener("click", function () {
 
         },
 
-        // LOCATION OPTIONS
         {
             enableHighAccuracy: false,
             timeout: 15000,
@@ -140,58 +133,50 @@ async function findNearbyCafes(latitude, longitude) {
 
     statusText.innerText = "Searching for nearby cafes...";
 
-    // Search radius in metres
     const radius = 3000;
 
-    // Clear previous cafe markers
     cafeLayer.clearLayers();
 
-    // Overpass API query
     const query = `
         [out:json][timeout:25];
-
         nwr["amenity"="cafe"]
         (around:${radius},${latitude},${longitude});
-
         out center;
     `;
 
-    // Alternative Overpass servers
+    // Overpass backup servers
     const servers = [
-        "https://overpass.private.coffee/api/interpreter",
         "https://overpass-api.de/api/interpreter",
-        "https://overpass.kumi.systems/api/interpreter"
+        "https://overpass.kumi.systems/api/interpreter",
+        "https://overpass.private.coffee/api/interpreter"
     ];
 
     let data = null;
     let lastError = null;
 
-    // Try each server until one works
+    // Try each server one by one
     for (const server of servers) {
 
         const controller = new AbortController();
 
-        const timeoutId = setTimeout(
-            function () {
-                controller.abort();
-            },
-            35000
-        );
+        const timeoutId = setTimeout(() => {
+            controller.abort();
+        }, 60000);
 
         try {
 
             statusText.innerText =
-                "Searching nearby cafes...";
+                "Connecting to cafe search server...";
 
-            console.log("Trying Overpass server:", server);
+            console.log("Trying server:", server);
 
             const response = await fetch(server, {
 
                 method: "POST",
 
                 headers: {
-                    "Content-Type":
-                        "application/x-www-form-urlencoded"
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "Accept": "application/json"
                 },
 
                 body: new URLSearchParams({
@@ -202,44 +187,33 @@ async function findNearbyCafes(latitude, longitude) {
 
             });
 
-            const responseText = await response.text();
-
-            console.log("Server status:", response.status);
-
-            // Check HTTP error
+            // Check server response
             if (!response.ok) {
-
                 throw new Error(
-                    "Server returned HTTP " + response.status
+                    "HTTP error: " + response.status
                 );
-
             }
+
+            const responseText = await response.text();
 
             // Convert response into JSON
             try {
-
                 data = JSON.parse(responseText);
-
-            } catch (error) {
-
+            } catch {
                 throw new Error(
-                    "Server returned HTML/XML instead of JSON."
+                    "Server did not return valid JSON."
                 );
-
             }
 
-            // Validate response structure
+            // Validate received data
             if (!data || !Array.isArray(data.elements)) {
-
                 throw new Error(
-                    "Invalid cafe data received from server."
+                    "Invalid cafe data received."
                 );
-
             }
 
-            console.log("Successful server:", server);
+            console.log("Server connected successfully:", server);
 
-            // Stop trying other servers
             break;
 
         } catch (error) {
@@ -249,6 +223,8 @@ async function findNearbyCafes(latitude, longitude) {
             console.warn(
                 "Server failed:", server, error.message
             );
+
+            data = null;
 
         } finally {
 
@@ -265,10 +241,7 @@ async function findNearbyCafes(latitude, longitude) {
 
     if (!data) {
 
-        console.error(
-            "All Overpass servers failed:",
-            lastError
-        );
+        console.error("All servers failed:", lastError);
 
         statusText.innerText =
             "Cafe search is temporarily unavailable. Please try again later.";
@@ -286,7 +259,6 @@ async function findNearbyCafes(latitude, longitude) {
 
     console.log("Nearby cafes:", cafes);
 
-    // If no cafes are found
     if (cafes.length === 0) {
 
         statusText.innerText =
@@ -300,20 +272,16 @@ async function findNearbyCafes(latitude, longitude) {
 
     cafes.forEach(function (cafe) {
 
-        // Get cafe coordinates
         const cafeLat = cafe.lat ?? cafe.center?.lat;
         const cafeLon = cafe.lon ?? cafe.center?.lon;
 
-        // Skip cafes without coordinates
         if (cafeLat == null || cafeLon == null) {
             return;
         }
 
-        // Get cafe name
         const cafeName =
             cafe.tags?.name || "Unnamed Cafe";
 
-        // Calculate distance
         const distance = calculateDistance(
             latitude,
             longitude,
@@ -321,12 +289,10 @@ async function findNearbyCafes(latitude, longitude) {
             cafeLon
         );
 
-        // Create cafe marker
         const marker = L.marker(
             [cafeLat, cafeLon]
         );
 
-        // Create popup safely
         const popupContent = document.createElement("div");
 
         const heading = document.createElement("strong");
@@ -343,16 +309,16 @@ async function findNearbyCafes(latitude, longitude) {
 
         marker.bindPopup(popupContent);
 
-        // Add marker to cafe layer
         marker.addTo(cafeLayer);
 
         displayedCount++;
 
     });
 
-    // Final status
     statusText.innerText =
-        displayedCount + " cafes found within 3 km!";
+        displayedCount > 0
+            ? displayedCount + " cafes found within 3 km!"
+            : "No cafes with valid locations were found.";
 
 }
 
