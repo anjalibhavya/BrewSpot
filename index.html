@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BrewSpot | Discover Cafes Near You</title>
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo">☕ BrewSpot</div>
+
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#discover">Discover Cafes</a>
+            <a href="#map-section">Explore Map</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <span class="hero-tag">YOUR LOCAL CAFE GUIDE</span>
+
+            <h1>Find Your Perfect<br>
+                <span>Coffee Spot.</span>
+            </h1>
+
+            <p>
+                Discover cozy cafes, explore nearby places,
+                and find your next favorite coffee destination.
+            </p>
+
+            <a href="#discover" class="hero-btn">
+                Explore Cafes →
+            </a>
+        </div>
+
+        <div class="hero-decoration">
+            <div class="coffee-circle">☕</div>
+        </div>
+    </section>
+
+    <!-- Discover Section -->
+    <main>
+
+        <section class="search-section" id="discover">
+
+            <div class="section-heading">
+                <span>EXPLORE YOUR NEIGHBORHOOD</span>
+                <h2>Discover Cafes Near You</h2>
+                <p>Let us help you find a great place for your next coffee break.</p>
+            </div>
+
+            <div class="location-card">
+
+                <div class="location-icon">📍</div>
+
+                <div class="location-text">
+                    <h3>Find Cafes Around You</h3>
+                    <p>Allow location access to discover nearby cafes.</p>
+                </div>
+
+                <button id="locationBtn">
+                    Find My Location →
+                </button>
+
+            </div>
+
+            <p id="status">
+                Click the button to find your location.
+            </p>
+
+        </section>
+
+        <!-- Map Section -->
+        <section class="map-section" id="map-section">
+
+            <div class="map-heading">
+                <div>
+                    <span>EXPLORE THE AREA</span>
+                    <h2>Nearby Cafe Locations</h2>
+                </div>
+
+                <div class="map-label">
+                    <span class="live-dot"></span>
+                    Interactive Map
+                </div>
+            </div>
+
+            <div class="map-container">
+                <div id="map"></div>
+            </div>
+
+            <p class="map-note">
+                Explore the map to discover cafes around your location.
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <h2>☕ BrewSpot</h2>
+        <p>Your next coffee destination is just around the corner.</p>
+        <p class="copyright">© 2026 BrewSpot. Discover. Explore. Enjoy.</p>
+    </footer>
+
+    <!-- Leaflet JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Custom JavaScript -->
+    <script src="script.js"></script>
+
+</body>
+</html>
